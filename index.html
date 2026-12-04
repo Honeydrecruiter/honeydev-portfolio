@@ -546,7 +546,7 @@
 <div class="rail"><b>Six</b><em>The record</em></div>
 <div>
 <h2 class="chapter-title">Where I have done this.</h2>
-<p class="chapter-standfirst">Eighteen years across education technology, classifieds, software, media and services.</p>
+<p class="chapter-standfirst"><span class="sr-only">Eighteen years across education technology, classifieds, software, media and services.</span><span aria-hidden="true">Eighteen years across <span class="roll" data-words="education technology|classifieds|software|media|services"><span class="roll-word">education technology</span></span>.</span></p>
 <div class="record">
 <article class="post">
 <div class="post-when">Oct 2020 – present<i>Chennai</i></div>
@@ -724,6 +724,119 @@ d.addEventListener('toggle', function(){
 if (!d.open) return;
 Array.prototype.forEach.call(openers, function(o){ if (o !== d) o.open = false; });
 });
+});
+})();
+</script>
+<style>
+/* Motion touches: count-up numbers, word reveal on headings, rolling industries, chart line draw */
+.roll{display:inline-block;position:relative;overflow:hidden;vertical-align:bottom;height:1.55em;transition:width .45s cubic-bezier(.2,.6,.3,1);color:var(--claret);font-style:italic}
+.roll-track{display:block;transition:transform .6s cubic-bezier(.2,.6,.3,1)}
+.roll-word{display:block;width:max-content;white-space:nowrap;height:1.55em;line-height:1.55em}
+@media (prefers-reduced-motion:no-preference){
+.js-motion .chapter-title .w{display:inline-block;opacity:0;filter:blur(6px);transform:translateY(.25em);transition:opacity .7s ease,filter .7s ease,transform .7s cubic-bezier(.2,.6,.3,1);transition-delay:calc(var(--i)*55ms)}
+.js-motion .chapter-title.seen .w{opacity:1;filter:none;transform:none}
+.js-motion .reading .plot-line{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);transition:stroke-dashoffset 1.4s cubic-bezier(.4,0,.2,1) .2s}
+.js-motion .reading.seen .plot-line{stroke-dashoffset:0}
+}
+</style>
+<script>
+(function(){
+var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (still || !('IntersectionObserver' in window)) return;
+document.documentElement.classList.add('js-motion');
+
+function once(els, fn, margin){
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){ if (e.isIntersecting){ io.unobserve(e.target); fn(e.target); } });
+  }, {rootMargin: margin || '0px 0px -12% 0px'});
+  Array.prototype.forEach.call(els, function(el){ io.observe(el); });
+}
+
+// 1. Headings reveal word by word (inspired by React Bits BlurText)
+var titles = document.querySelectorAll('.chapter-title');
+Array.prototype.forEach.call(titles, function(h){
+  h.setAttribute('aria-label', h.textContent);
+  var i = 0;
+  (function walk(node){
+    Array.prototype.slice.call(node.childNodes).forEach(function(n){
+      if (n.nodeType === 3){
+        var frag = document.createDocumentFragment();
+        n.textContent.split(/(\s+)/).forEach(function(part){
+          if (!part) return;
+          if (/^\s+$/.test(part)){ frag.appendChild(document.createTextNode(part)); return; }
+          var w = document.createElement('span'); w.className = 'w'; w.setAttribute('aria-hidden','true');
+          w.style.setProperty('--i', i++); w.textContent = part; frag.appendChild(w);
+        });
+        node.replaceChild(frag, n);
+      } else if (n.nodeType === 1){ walk(n); }
+    });
+  })(h);
+});
+once(titles, function(h){ h.classList.add('seen'); });
+
+// 2. Numbers count up (inspired by Magic UI NumberTicker)
+var nums = document.querySelectorAll('.outcome b');
+Array.prototype.forEach.call(nums, function(b){
+  b.dataset.final = b.textContent;
+  b.setAttribute('aria-label', b.textContent);
+  b.textContent = b.textContent.replace(/(\/\s*)?(\d+(?:\.\d+)?)/g, function(m, sl, n){
+    return sl ? m : (0).toFixed((n.split('.')[1]||'').length);
+  });
+});
+once(nums, function(b){
+  var text = b.dataset.final, parts = [], re = /\d+(?:\.\d+)?/g, m, last = 0;
+  while ((m = re.exec(text))){
+    var before = text.slice(last, m.index);
+    parts.push({t:before});
+    var skip = /\/\s*$/.test(before);
+    parts.push({n:parseFloat(m[0]), d:(m[0].split('.')[1]||'').length, skip:skip});
+    last = m.index + m[0].length;
+  }
+  parts.push({t:text.slice(last)});
+  var start = null, dur = 1300;
+  function frame(ts){
+    if (!start) start = ts;
+    var p = Math.min((ts - start)/dur, 1), k = 1 - Math.pow(1 - p, 3);
+    b.textContent = parts.map(function(x){
+      if (x.t !== undefined) return x.t;
+      return x.skip ? x.n.toFixed(x.d) : (x.n * k).toFixed(x.d);
+    }).join('');
+    if (p < 1) requestAnimationFrame(frame); else b.textContent = text;
+  }
+  requestAnimationFrame(frame);
+});
+
+// 3. Chart line draws itself
+var charts = document.querySelectorAll('.reading');
+Array.prototype.forEach.call(charts, function(f){
+  var l = f.querySelector('.plot-line');
+  if (l && l.getTotalLength) l.style.setProperty('--len', Math.ceil(l.getTotalLength()));
+});
+once(charts, function(f){ f.classList.add('seen'); });
+
+// 4. Industries roll like a vending machine (inspired by React Bits RotatingText)
+var rolls = document.querySelectorAll('.roll');
+Array.prototype.forEach.call(rolls, function(r){
+  var words = r.dataset.words.split('|'), idx = 0;
+  var track = document.createElement('span'); track.className = 'roll-track';
+  words.concat(words[0]).forEach(function(w){
+    var s = document.createElement('span'); s.className = 'roll-word'; s.textContent = w; track.appendChild(s);
+  });
+  r.innerHTML = ''; r.appendChild(track);
+  var items = track.children;
+  function size(){ r.style.width = items[idx].offsetWidth + 'px'; }
+  size();
+  setInterval(function(){
+    idx++;
+    track.style.transition = '';
+    track.style.transform = 'translateY(' + (-idx * 100 / items.length) + '%)';
+    size();
+    if (idx === words.length){
+      setTimeout(function(){
+        track.style.transition = 'none'; idx = 0; track.style.transform = 'translateY(0)';
+      }, 650);
+    }
+  }, 2200);
 });
 })();
 </script>
