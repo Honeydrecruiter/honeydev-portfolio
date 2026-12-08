@@ -253,6 +253,15 @@
 <text class="plot-lab" x="294" y="96" text-anchor="middle">Two quarters on</text>
 </svg>
 </figure>
+<figure class="ba">
+<figcaption>Of every 100 people who accepted, how many joined. Drag to compare.</figcaption>
+<div class="ba-box" id="ba">
+<div class="ba-layer ba-after"><div class="ba-dots" data-n="88"></div><span class="ba-tag">After <b>88</b></span></div>
+<div class="ba-layer ba-before"><div class="ba-dots" data-n="68"></div><span class="ba-tag">Before <b>68</b></span></div>
+<div class="ba-handle" aria-hidden="true"><span></span></div>
+<input class="ba-range" type="range" min="0" max="100" value="50" aria-label="Compare before and after the funnel rebuild">
+</div>
+</figure>
 <div class="outcome">
 <div><b>68 to 88%</b><span>Offer to join, over two quarters</span></div>
 <div><b>23% faster</b><span>Time to fill</span></div>
@@ -353,7 +362,12 @@
 <div>
 <h2 class="chapter-title">At some point, using the system stopped being enough.</h2>
 <p class="chapter-standfirst">All three started as problems I hit from the inside. I designed around the problem first then reached for the technology second.</p>
-<article class="product" style="margin-top:2.8em">
+<div class="accordion" role="list" aria-label="The three products">
+<a class="acc-item" role="listitem" href="#p-hirematch" style="--img:url(hirematch.jpg)"><span class="acc-cap"><b>HireMatch</b><i>Hiring software</i></span></a>
+<a class="acc-item" role="listitem" href="#p-ellie" style="--img:url(ellie.jpg)"><span class="acc-cap"><b>Ellie</b><i>Employee listening</i></span></a>
+<a class="acc-item" role="listitem" href="#p-people" style="--img:url(people-dashboard.jpg)"><span class="acc-cap"><b>People dashboards</b><i>Data for leadership</i></span></a>
+</div>
+<article class="product" id="p-hirematch" style="margin-top:2.8em">
 <div class="product-head">
 <h3>HireMatch</h3>
 <p class="product-kind">Hiring software I am building</p>
@@ -385,7 +399,7 @@
 </div>
 </dl>
 </article>
-<article class="product">
+<article class="product" id="p-ellie">
 <div class="product-head">
 <h3>Ellie</h3>
 <p class="product-kind">Employee listening, live demo</p>
@@ -417,7 +431,7 @@
 </div>
 </dl>
 </article>
-<article class="product">
+<article class="product" id="p-people">
 <div class="product-head">
 <h3>People dashboards</h3>
 <p class="product-kind">People data for leadership, live demo</p>
@@ -914,6 +928,80 @@ Array.prototype.forEach.call(document.querySelectorAll('.atlas'), function(a){
   var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting){ io.disconnect(); a.classList.add('seen'); } }); }, {threshold:.35});
   io.observe(a);
 });
+})();
+</script>
+<style>
+/* Accordion of products and before/after slider */
+.accordion{display:flex;gap:10px;height:300px;margin:2.6em 0 .6em}
+.acc-item{position:relative;flex:1;overflow:hidden;background:var(--slate) var(--img) center top/cover no-repeat;border:1px solid var(--rule-strong);text-decoration:none;color:#fff;transition:flex .6s cubic-bezier(.2,.6,.3,1)}
+.acc-item::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(21,22,26,.88),rgba(21,22,26,.05) 60%);transition:background .4s}
+.acc-item:hover,.acc-item:focus-visible,.acc-item.open{flex:3.4}
+.acc-cap{position:absolute;left:18px;right:18px;bottom:16px;z-index:1;font-family:var(--sans);white-space:nowrap;overflow:hidden}
+.acc-cap b{display:block;font-weight:500;font-size:1.05rem}
+.acc-cap i{display:block;font-style:normal;font-size:.78rem;color:var(--marigold-soft);margin-top:3px}
+@media (max-width:700px){.accordion{flex-direction:column;height:auto}.acc-item{flex:none;height:76px;transition:height .5s cubic-bezier(.2,.6,.3,1)}.acc-item:hover,.acc-item:focus-visible,.acc-item.open{flex:none;height:210px}.acc-cap{top:14px;bottom:auto}.acc-item::after{background:linear-gradient(to bottom,rgba(21,22,26,.85),rgba(21,22,26,.35))}}
+.ba{margin:2em 0 0}
+.ba figcaption{font-family:var(--sans);font-size:.8rem;color:var(--slate-ink-2);margin-bottom:12px}
+.ba-box{position:relative;height:210px;border:1px solid var(--slate-rule);overflow:hidden;user-select:none;touch-action:pan-y;--x:50%}
+.ba-layer{position:absolute;inset:0;padding:18px 18px 44px;background:#1F232A}
+.ba-before{clip-path:inset(0 calc(100% - var(--x)) 0 0);background:#272B33}
+.ba-dots{display:grid;grid-template-columns:repeat(25,1fr);gap:5px}
+.ba-dots i{aspect-ratio:1;border-radius:50%;background:#3A3F49}
+.ba-after .ba-dots i.on{background:var(--marigold)}
+.ba-before .ba-dots i.on{background:#B7596B}
+.ba-tag{position:absolute;left:18px;bottom:12px;font-family:var(--sans);font-size:.8rem;color:var(--slate-ink-2)}
+.ba-after .ba-tag{left:auto;right:18px}
+.ba-tag b{font-family:var(--serif);font-size:1.5rem;font-weight:380;color:var(--slate-ink);margin-left:6px}
+.ba-after .ba-tag b{color:var(--marigold-soft)}
+.ba-handle{position:absolute;top:0;bottom:0;left:var(--x);width:2px;margin-left:-1px;background:var(--marigold-soft);pointer-events:none}
+.ba-handle span{position:absolute;top:50%;left:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:var(--marigold);box-shadow:0 0 0 4px rgba(226,160,63,.25)}
+.ba-handle span::before,.ba-handle span::after{content:"";position:absolute;top:50%;margin-top:-4px;border:4px solid transparent}
+.ba-handle span::before{left:5px;border-right-color:#15161A}.ba-handle span::after{right:5px;border-left-color:#15161A}
+.ba-range{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
+@media (max-width:600px){.ba-dots{grid-template-columns:repeat(20,1fr);gap:4px}.ba-box{height:215px}}
+</style>
+<script>
+(function(){
+// before/after dots
+Array.prototype.forEach.call(document.querySelectorAll('.ba-dots'), function(d){
+  var n = +d.dataset.n, h = '';
+  for (var i = 0; i < 100; i++) h += '<i' + (i < n ? ' class="on"' : '') + '></i>';
+  d.innerHTML = h;
+});
+var box = document.getElementById('ba');
+if (box){
+  var r = box.querySelector('.ba-range');
+  function set(){ box.style.setProperty('--x', r.value + '%'); }
+  r.addEventListener('input', set); set();
+  var hint = function(){
+    var t0 = null, dur = 1400;
+    function f(ts){ if (!t0) t0 = ts; var p = Math.min((ts - t0)/dur, 1);
+      r.value = 50 + 38*Math.sin(p*Math.PI*2)*(1-p*.3); set();
+      if (p < 1) requestAnimationFrame(f); else { r.value = 50; set(); } }
+    requestAnimationFrame(f);
+  };
+  if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+    var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting){ io.disconnect(); setTimeout(hint, 300); } }); }, {threshold:.6});
+    io.observe(box);
+  }
+}
+// accordion: tap opens first on touch, second tap follows link
+var items = document.querySelectorAll('.acc-item');
+Array.prototype.forEach.call(items, function(a){
+  a.addEventListener('click', function(e){
+    if (window.matchMedia('(hover: none)').matches && !a.classList.contains('open')){
+      e.preventDefault();
+      Array.prototype.forEach.call(items, function(o){ o.classList.remove('open'); });
+      a.classList.add('open');
+    }
+  });
+});
+if (items[0]) items[0].classList.add('open');
+var acc = document.querySelector('.accordion');
+if (acc){
+  acc.addEventListener('mouseenter', function(){ items[0].classList.remove('open'); });
+  acc.addEventListener('mouseleave', function(){ if (!window.matchMedia('(hover: none)').matches) items[0].classList.add('open'); });
+}
 })();
 </script>
 </body>
